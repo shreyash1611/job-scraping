@@ -143,26 +143,40 @@ func ashbyPostedDate(raw string) string {
 }
 
 func ashbyRegistrations() []Registration {
-	boards := []struct{ slug, company, board string }{
-		{"snowflake", "Snowflake", "snowflake"},
-		{"confluent", "Confluent", "confluent"},
-		{"openai", "OpenAI", "openai"},
-		{"notion", "Notion", "notion"},
-		{"temporal", "Temporal", "temporal"},
-		{"plaid", "Plaid", "plaid"},
-		{"supabase", "Supabase", "supabase"},
-		{"miro", "Miro", "miro"},
-		{"perplexity", "Perplexity", "perplexity"},
-		{"sierra", "Sierra", "sierra"},
+	boards := []struct {
+		slug, company, board string
+		group                int
+	}{
+		{"snowflake", "Snowflake", "snowflake", GroupProduct},
+		{"confluent", "Confluent", "confluent", GroupProduct},
+		{"openai", "OpenAI", "openai", GroupProduct},
+		{"notion", "Notion", "notion", GroupProduct},
+		{"temporal", "Temporal", "temporal", GroupProduct},
+		{"plaid", "Plaid", "plaid", GroupProduct},
+		{"supabase", "Supabase", "supabase", GroupProduct},
+		{"miro", "Miro", "miro", GroupProduct},
+		{"perplexity", "Perplexity", "perplexity", GroupProduct},
+		{"sierra", "Sierra", "sierra", GroupProduct},
 		// Amplitude left Greenhouse; boards-api.greenhouse.io/amplitude
 		// 404s and amplitude.com/careers now embeds this Ashby board.
-		{"amplitude", "Amplitude", "amplitude"},
+		{"amplitude", "Amplitude", "amplitude", GroupProduct},
+		// Kraken's public board is the Ashby org "kraken.com". The org
+		// "krakentech" is a different company. Verified 2026-10-17.
+		{"kraken", "Kraken", "kraken.com", GroupBlockchain},
+		{"circle", "Circle", "circle", GroupBlockchain},
+		{"alchemy", "Alchemy", "alchemy", GroupBlockchain},
+		{"uniswap", "Uniswap", "uniswap", GroupBlockchain},
+		{"phantom", "Phantom", "phantom", GroupBlockchain},
+		{"paradigm", "Paradigm", "paradigm", GroupBlockchain},
+		{"ledger", "Ledger", "ledger", GroupBlockchain},
+		{"quicknode", "QuickNode", "quicknode", GroupBlockchain},
+		{"polymarket", "Polymarket", "polymarket", GroupBlockchain},
 	}
 
 	regs := make([]Registration, 0, len(boards))
 	for _, b := range boards {
 		b := b
-		regs = append(regs, Registration{Slug: b.slug, Group: GroupProduct, New: func() Scraper {
+		regs = append(regs, Registration{Slug: b.slug, Group: b.group, New: func() Scraper {
 			return &AshbyScraper{Company: b.company, BoardSlug: b.board}
 		}})
 	}

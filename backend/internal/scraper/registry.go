@@ -32,6 +32,11 @@ const (
 	// GroupQuant is prop shops, HFT firms and quant funds. Same idea as
 	// GroupIndia: its own workflow, even when the board is Greenhouse.
 	GroupQuant = 5
+
+	// GroupBlockchain is exchanges, wallets, protocols and other crypto
+	// companies. Its own workflow, even when the board is Greenhouse or
+	// Ashby. Coinbase stays in GroupProduct.
+	GroupBlockchain = 6
 )
 
 // Registration binds a route slug to the scraper that serves it.

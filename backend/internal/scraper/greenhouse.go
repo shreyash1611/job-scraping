@@ -99,6 +99,20 @@ func greenhouseRegistrations() []Registration {
 		{"oldmission", "Old Mission", "oldmissioncapital", GroupQuant},
 		{"schonfeld", "Schonfeld", "schonfeld", GroupQuant},
 		{"mangroup", "Man Group", "mangroup", GroupQuant},
+		// Blockchain boards, verified 2026-10-17. Kraken is Ashby
+		// "kraken.com", not Greenhouse. Coinbase stays in GroupProduct.
+		{"binance", "Binance", "binance", GroupBlockchain},
+		{"gemini", "Gemini", "gemini", GroupBlockchain},
+		{"ripple", "Ripple", "ripple", GroupBlockchain},
+		{"fireblocks", "Fireblocks", "fireblocks", GroupBlockchain},
+		{"consensys", "Consensys", "consensys", GroupBlockchain},
+		{"falconx", "FalconX", "falconx", GroupBlockchain},
+		{"okx", "OKX", "okx", GroupBlockchain},
+		{"bitgo", "BitGo", "bitgo", GroupBlockchain},
+		{"jumpcrypto", "Jump Crypto", "jumpcrypto", GroupBlockchain},
+		{"blockchain", "Blockchain.com", "blockchain", GroupBlockchain},
+		{"bitpanda", "Bitpanda", "bitpanda", GroupBlockchain},
+		{"galaxy", "Galaxy Digital", "galaxy", GroupBlockchain},
 	}
 
 	regs := make([]Registration, 0, len(boards))

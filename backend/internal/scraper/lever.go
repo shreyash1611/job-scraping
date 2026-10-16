@@ -128,16 +128,20 @@ func leverPostedDate(ms int64) string {
 }
 
 func leverRegistrations() []Registration {
-	boards := []struct{ slug, company, board string }{
-		{"meesho", "Meesho", "meesho"},
-		{"cred", "CRED", "cred"},
-		{"paytm", "Paytm", "paytm"},
-		{"epifi", "Fi", "epifi"},
+	boards := []struct {
+		slug, company, board string
+		group                int
+	}{
+		{"meesho", "Meesho", "meesho", GroupIndia},
+		{"cred", "CRED", "cred", GroupIndia},
+		{"paytm", "Paytm", "paytm", GroupIndia},
+		{"epifi", "Fi", "epifi", GroupIndia},
+		{"immutable", "Immutable", "immutable", GroupBlockchain},
 	}
 	regs := make([]Registration, 0, len(boards))
 	for _, b := range boards {
 		b := b
-		regs = append(regs, Registration{Slug: b.slug, Group: GroupIndia, New: func() Scraper {
+		regs = append(regs, Registration{Slug: b.slug, Group: b.group, New: func() Scraper {
 			return &LeverScraper{Company: b.company, BoardSlug: b.board}
 		}})
 	}
