@@ -96,7 +96,6 @@ func greenhouseRegistrations() []Registration {
 		{"fiverings", "Five Rings", "fiveringsllc", GroupQuant},
 		{"ctc", "CTC", "chicagotrading", GroupQuant},
 		{"dvtrading", "DV Trading", "dvtrading", GroupQuant},
-		{"oldmission", "Old Mission", "oldmissioncapital", GroupQuant},
 		{"schonfeld", "Schonfeld", "schonfeld", GroupQuant},
 		{"mangroup", "Man Group", "mangroup", GroupQuant},
 		// Blockchain boards, verified 2026-10-17. Kraken is Ashby

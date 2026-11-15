@@ -160,6 +160,9 @@ func ashbyRegistrations() []Registration {
 		// Amplitude left Greenhouse; boards-api.greenhouse.io/amplitude
 		// 404s and amplitude.com/careers now embeds this Ashby board.
 		{"amplitude", "Amplitude", "amplitude", GroupProduct},
+		// Old Mission left Greenhouse; boards-api.greenhouse.io/oldmissioncapital
+		// 404s and oldmissioncapital.com/careers embeds this Ashby board.
+		{"oldmission", "Old Mission", "old-mission-capital", GroupQuant},
 		// Kraken's public board is the Ashby org "kraken.com". The org
 		// "krakentech" is a different company. Verified 2026-10-17.
 		{"kraken", "Kraken", "kraken.com", GroupBlockchain},
