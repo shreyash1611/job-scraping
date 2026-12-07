@@ -151,13 +151,19 @@ const (
 	workdayMaxPagesPerRole = 5
 
 	// workdayDetailWorkers is how many job-detail fetches run at once. Kept
-	// modest because they all hit a single tenant host.
-	workdayDetailWorkers = 6
+	// low because they all hit a single tenant host and share the global
+	// Workday HTTP gate below.
+	workdayDetailWorkers = 2
 
 	// workdayIndiaCountryID is Workday's shared reference-data id for India,
 	// which is the same value across tenants - see maybeIndiaFacet.
 	workdayIndiaCountryID = "c4f78be1a8f14da0ab49ce1162348a5e"
 )
+
+// workdayHTTPSlots caps concurrent Workday HTTP across every tenant. Without
+// this, an enterprise fan-out of 8 companies each running detail workers
+// floods shared Workday edges and most of the group comes back 429.
+var workdayHTTPSlots = make(chan struct{}, 2)
 
 // errWorkdayFacetRejected signals that a tenant refused our applied facets
 // (rather than the request failing for an unrelated reason), so the caller
@@ -215,7 +221,7 @@ func (w *WorkdayScraper) Search(params SearchParams) ([]JobPosting, error) {
 	var candidates []JobPosting
 	for i, role := range params.Roles {
 		if i > 0 {
-			time.Sleep(400 * time.Millisecond)
+			time.Sleep(800 * time.Millisecond)
 		}
 
 		jobs, err := w.listRole(role, facets)
@@ -441,18 +447,20 @@ func (w *WorkdayScraper) postSearch(role string, offset int, facets map[string][
 // The request body is re-wrapped per attempt because a Reader is consumed by
 // the first send, which is what makes retrying a POST safe here.
 func (w *WorkdayScraper) doWithRetry(req *http.Request, payload []byte) (*http.Response, error) {
-	const attempts = 3
+	const attempts = 5
 
 	var lastErr error
 	for attempt := 0; attempt < attempts; attempt++ {
 		if attempt > 0 {
-			time.Sleep(time.Duration(attempt) * time.Second)
+			time.Sleep(workdayBackoff(attempt))
 		}
 
 		retry := req.Clone(req.Context())
 		retry.Body = io.NopCloser(bytes.NewReader(payload))
 
+		workdayHTTPSlots <- struct{}{}
 		resp, err := httpClient.Do(retry)
+		<-workdayHTTPSlots
 		if err != nil {
 			lastErr = fmt.Errorf("request failed: %w", err)
 			continue
@@ -461,13 +469,45 @@ func (w *WorkdayScraper) doWithRetry(req *http.Request, payload []byte) (*http.R
 		switch resp.StatusCode {
 		case http.StatusTooManyRequests, http.StatusInternalServerError,
 			http.StatusBadGateway, http.StatusServiceUnavailable, http.StatusGatewayTimeout:
+			wait := workdayRetryAfter(resp)
 			resp.Body.Close()
 			lastErr = fmt.Errorf("unexpected status %d from %s", resp.StatusCode, w.searchEndpoint())
+			if wait > 0 && attempt+1 < attempts {
+				time.Sleep(wait)
+			}
 			continue
 		}
 		return resp, nil
 	}
 	return nil, lastErr
+}
+
+// workdayBackoff is the wait before attempt N (1-indexed retry count).
+func workdayBackoff(attempt int) time.Duration {
+	// 2s, 4s, 8s, 16s - long enough that a shared IP quota can recover
+	// between enterprise companies without stretching the whole run forever.
+	d := time.Duration(1<<attempt) * time.Second
+	if d > 16*time.Second {
+		d = 16 * time.Second
+	}
+	return d
+}
+
+// workdayRetryAfter reads Retry-After when Workday sends it; otherwise 0 so
+// the caller keeps the exponential backoff.
+func workdayRetryAfter(resp *http.Response) time.Duration {
+	raw := strings.TrimSpace(resp.Header.Get("Retry-After"))
+	if raw == "" {
+		return 0
+	}
+	secs, err := time.ParseDuration(raw + "s")
+	if err != nil || secs <= 0 {
+		return 0
+	}
+	if secs > 30*time.Second {
+		return 30 * time.Second
+	}
+	return secs
 }
 
 // enrich fills in Description and PostedDate, neither of which the search
@@ -532,7 +572,9 @@ func (w *WorkdayScraper) fetchDetail(publicJobURL string) (*workdayJobDetailResp
 		return nil, err
 	}
 
+	workdayHTTPSlots <- struct{}{}
 	resp, err := httpClient.Do(req)
+	<-workdayHTTPSlots
 	if err != nil {
 		return nil, fmt.Errorf("request failed: %w", err)
 	}

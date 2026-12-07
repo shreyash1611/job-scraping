@@ -46,7 +46,8 @@ func greenhouseRegistrations() []Registration {
 		{"twilio", "Twilio", "twilio", GroupProduct},
 		{"stripe", "Stripe", "stripe", GroupProduct},
 		{"coinbase", "Coinbase", "coinbase", GroupProduct},
-		{"abnormal", "Abnormal Security", "abnormalsecurity", GroupProduct},
+		// Abnormal left Greenhouse; abnormalsecurity 404s and abnormal.ai/careers
+		// has no public Greenhouse/Ashby/Lever board (checked 2026-12-07).
 		{"sumologic", "Sumo Logic", "sumologic", GroupProduct},
 		{"newrelic", "New Relic", "newrelic", GroupProduct},
 		{"samsara", "Samsara", "samsara", GroupProduct},
@@ -88,7 +89,8 @@ func greenhouseRegistrations() []Registration {
 		{"optiver", "Optiver", "optiverus", GroupQuant},
 		{"point72", "Point72", "point72", GroupQuant},
 		{"aqr", "AQR", "aqr", GroupQuant},
-		{"apt", "APT Portfolio", "aptportfolio", GroupQuant},
+		// APT Portfolio Greenhouse board aptportfolio still resolves but has
+		// 0 postings and titles itself "APT Research" (checked 2026-12-07).
 		{"janestreet", "Jane Street", "janestreet", GroupQuant},
 		{"virtu", "Virtu", "virtu", GroupQuant},
 		{"flowtraders", "Flow Traders", "flowtraders", GroupQuant},
